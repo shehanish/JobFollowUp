@@ -1,0 +1,1 @@
+-- Multi-tenant: userId on applications/events + user settings (applied via data migration for existing SQLite)
