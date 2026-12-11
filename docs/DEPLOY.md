@@ -1,37 +1,15 @@
 # Deploy Followup (public product)
 
-## 1. Database (Postgres for production)
+## 1. Database (Neon Postgres)
 
-Local development can keep SQLite (`DATABASE_URL="file:./prisma/dev.db"`).
-
-For Vercel / any multi-instance host, use **Neon** or **Supabase Postgres**:
-
-1. Create a free Neon project and copy the connection string.
-2. In [`prisma/schema.prisma`](../prisma/schema.prisma) change:
-
-```prisma
-datasource db {
-  provider = "postgresql"
-}
-```
-
-3. Install the Postgres adapter:
+The app uses Neon Postgres (`@prisma/adapter-pg`). Link with `neon init`, then:
 
 ```bash
-npm install @prisma/adapter-pg pg
-npm uninstall @prisma/adapter-better-sqlite3 better-sqlite3
-```
-
-4. Update [`src/lib/prisma.ts`](../src/lib/prisma.ts) to use `PrismaPg` from `@prisma/adapter-pg` with `process.env.DATABASE_URL`.
-5. Set `DATABASE_URL` to the Neon URL, then:
-
-```bash
-npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > prisma/migrations/0_init/migration.sql
 npx prisma migrate deploy
 npx prisma generate
 ```
 
-6. Export local SQLite data if needed (your existing user rows) and import into Postgres with a one-off script or Prisma seed.
+Set both `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct; used for migrations).
 
 ## 2. Vercel
 
