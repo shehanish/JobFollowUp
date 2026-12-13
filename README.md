@@ -45,7 +45,8 @@ Open [http://localhost:3000](http://localhost:3000) → **Continue with Google**
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | SQLite file locally, **Postgres** in production |
+| `DATABASE_URL` | Neon Postgres connection URL (pooled) |
+| `DATABASE_URL_UNPOOLED` | Direct Neon Postgres URL for Prisma migrations |
 | `AUTH_SECRET` | Auth.js secret |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Google OAuth |
 | `AUTH_URL` / `NEXTAUTH_URL` | Public site URL |
@@ -53,7 +54,7 @@ Open [http://localhost:3000](http://localhost:3000) → **Continue with Google**
 
 ## Production deploy
 
-See [docs/DEPLOY.md](docs/DEPLOY.md) for Neon Postgres, Vercel, and Google **sensitive scope** verification (`gmail.readonly`).
+See [docs/DEPLOY.md](docs/DEPLOY.md) for Neon Postgres, Vercel, and Google **restricted scope** verification (`gmail.readonly`).
 
 ## Data model notes
 

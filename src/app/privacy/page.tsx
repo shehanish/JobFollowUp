@@ -39,6 +39,18 @@ export default function PrivacyPage() {
         <li>We do not send email on your behalf. We do not sell inbox contents.</li>
         <li>You can disconnect Google or delete your account at any time in Settings.</li>
       </ul>
+      <p>
+        Followup&apos;s use and transfer of information received from Google APIs to any other app
+        adheres to the{" "}
+        <a
+          href="https://developers.google.com/terms/api-services-user-data-policy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Google API Services User Data Policy
+        </a>
+        , including the Limited Use requirements.
+      </p>
 
       <h2>Application data you enter</h2>
       <p>
@@ -65,8 +77,8 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        For privacy questions, contact the operator of this deployment using the email listed on the
-        Google OAuth consent screen for Followup.
+        For privacy questions or data requests, email us at{" "}
+        <a href="mailto:shehani1207@gmail.com">shehani1207@gmail.com</a>.
       </p>
 
       <p>

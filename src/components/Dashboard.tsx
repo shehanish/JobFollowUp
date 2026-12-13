@@ -76,6 +76,7 @@ export function Dashboard() {
   const [importOpen, setImportOpen] = useState(false);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [homeAddress, setHomeAddress] = useState("");
+  const [gmailConnected, setGmailConnected] = useState<boolean | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -91,7 +92,22 @@ export function Dashboard() {
   }, []);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void fetch("/api/applications")
+      .then(async (res) => {
+        const text = await res.text();
+        return text ? JSON.parse(text) : null;
+      })
+      .then((data) => {
+        if (!cancelled) setApps(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (!cancelled) setApps([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
     void fetch("/api/me")
       .then(async (r) => {
         if (!r.ok) return null;
@@ -99,12 +115,17 @@ export function Dashboard() {
         return text ? JSON.parse(text) : null;
       })
       .then((me) => {
-        if (!me) return;
+        if (cancelled || !me) return;
         setHomeAddress(me.homeAddress ?? "");
         setNeedsOnboarding(!me.onboarded);
+        setGmailConnected(Boolean(me.gmailConnected));
       })
       .catch(() => {});
-  }, [load]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const counts = useMemo(() => {
     const result = {} as Record<FilterKey, number>;
@@ -204,7 +225,7 @@ export function Dashboard() {
         </nav>
 
         <div className="sidebar-bottom">
-          <GmailPanel onSynced={load} />
+          <GmailPanel onSynced={load} gmailConnected={gmailConnected} />
           {user && (
             <Link href="/app/settings" className="user-chip" style={{ textDecoration: "none" }}>
               <div className="avatar">

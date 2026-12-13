@@ -7,7 +7,13 @@ import { enrichApplication, getUserHomeAddress } from "@/lib/applications";
 import { requireUser } from "@/lib/auth-helpers";
 
 const schema = z.object({
-  url: z.string().url(),
+  url: z
+    .string()
+    .url()
+    .refine((value) => {
+      const protocol = new URL(value).protocol;
+      return protocol === "http:" || protocol === "https:";
+    }, "Only http and https URLs are supported"),
   save: z.boolean().optional().default(true),
 });
 
@@ -16,7 +22,12 @@ export async function POST(req: NextRequest) {
   if ("error" in authResult) return authResult.error;
   const { userId } = authResult;
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Valid job URL is required" }, { status: 400 });

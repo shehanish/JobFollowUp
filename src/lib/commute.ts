@@ -21,9 +21,10 @@ async function geocode(query: string): Promise<GeoPoint | null> {
 
   const res = await fetch(url.toString(), {
     headers: {
-      "User-Agent": "Followup/1.0 (job application tracker)",
+      "User-Agent": process.env.NOMINATIM_USER_AGENT || "Followup/1.0 (+https://followup.app)",
       Accept: "application/json",
     },
+    signal: AbortSignal.timeout(8_000),
     next: { revalidate: 86400 },
   });
 
@@ -45,6 +46,7 @@ async function routeMinutes(from: GeoPoint, to: GeoPoint): Promise<number | null
   const url = `https://router.project-osrm.org/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=false`;
   const res = await fetch(url, {
     headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(8_000),
     next: { revalidate: 86400 },
   });
   if (!res.ok) return null;
@@ -78,9 +80,17 @@ export async function calculateCommute(
   }
 
   const origin = homeAddress?.trim() || HOME_ADDRESS;
+  if (!origin) {
+    return {
+      commuteText: "Set home address in Settings",
+      commuteMinutes: null,
+      resolvedAddress: null,
+    };
+  }
 
   try {
-    const [home, dest] = await Promise.all([geocode(origin), geocode(destination)]);
+    const home = await geocode(origin);
+    const dest = await geocode(destination);
 
     if (!home || !dest) {
       return {

@@ -44,10 +44,12 @@ const OPEN_STATUSES = new Set(["APPLIED", "NEED_FOLLOW_UP", "INTERVIEW"]);
 type Gmail = gmail_v1.Gmail;
 
 function getOAuthClient() {
+  const baseUrl =
+    process.env.AUTH_URL ?? process.env.NEXTAUTH_URL ?? "http://localhost:3000";
   return new google.auth.OAuth2(
     process.env.AUTH_GOOGLE_ID,
     process.env.AUTH_GOOGLE_SECRET,
-    `${process.env.NEXTAUTH_URL ?? "http://localhost:3000"}/api/auth/callback/google`
+    `${baseUrl.replace(/\/$/, "")}/api/auth/callback/google`
   );
 }
 
@@ -75,18 +77,22 @@ export async function getGmailClientForUser(userId: string) {
     scope: account.scope ?? undefined,
   });
 
-  auth.on("tokens", async (tokens) => {
-    await prisma.account.update({
-      where: { id: account.id },
-      data: {
-        access_token: tokens.access_token ?? account.access_token,
-        expires_at: tokens.expiry_date
-          ? Math.floor(tokens.expiry_date / 1000)
-          : account.expires_at,
-        refresh_token: tokens.refresh_token ?? account.refresh_token,
-        scope: tokens.scope ?? account.scope,
-      },
-    });
+  auth.on("tokens", (tokens) => {
+    void prisma.account
+      .update({
+        where: { id: account.id },
+        data: {
+          access_token: tokens.access_token ?? account.access_token,
+          expires_at: tokens.expiry_date
+            ? Math.floor(tokens.expiry_date / 1000)
+            : account.expires_at,
+          refresh_token: tokens.refresh_token ?? account.refresh_token,
+          scope: tokens.scope ?? account.scope,
+        },
+      })
+      .catch(() => {
+        // Avoid unhandled rejections if token refresh write fails
+      });
   });
 
   return google.gmail({ version: "v1", auth });

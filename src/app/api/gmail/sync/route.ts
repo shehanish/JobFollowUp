@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { syncGmailApplications } from "@/lib/gmail";
 
+export const maxDuration = 60;
+
 const lastSyncByUser = new Map<string, number>();
 const MIN_SYNC_INTERVAL_MS = 15_000;
 
@@ -37,8 +39,7 @@ export async function POST(req: NextRequest) {
   if (!process.env.AUTH_GOOGLE_ID || !process.env.AUTH_GOOGLE_SECRET) {
     return NextResponse.json(
       {
-        error:
-          "Google OAuth is not configured. Add AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET to .env",
+        error: "Google OAuth is not configured on the server.",
       },
       { status: 503 }
     );

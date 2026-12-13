@@ -4,16 +4,16 @@ type Sample = [expected: string, from: string, subject: string, body: string];
 
 const samples: Sample[] = [
   // ---- applied (EN)
-  ["APPLIED", "Acme Careers <careers@acme.com>", "Thank you for applying to Acme", "Hi Shehani, thanks for applying for the Data Analyst role. Our team will review your application and get back to you."],
+  ["APPLIED", "Acme Careers <careers@acme.com>", "Thank you for applying to Acme", "Hi Alex, thanks for applying for the Data Analyst role. Our team will review your application and get back to you."],
   ["APPLIED", "jobs@nova.io", "Application received – Backend Engineer", "We have received your application for Backend Engineer. We will carefully review your profile."],
   ["APPLIED", "Bright Hiring Team <no-reply@ashbyhq.com>", "Your application to Bright", "Your application has been submitted successfully. We appreciate your interest in Bright."],
   ["APPLIED", "Orbit Talent <talent@orbit.com>", "Confirmation of your application", "This is a confirmation that we received your application for the QA Engineer position. Your application is now under review."],
-  ["APPLIED", "LinkedIn <jobs-noreply@linkedin.com>", "Shehani, your application was sent to Zalando", "Your application was sent to Zalando\nSoftware Tester\nZalando\nBerlin"],
+  ["APPLIED", "LinkedIn <jobs-noreply@linkedin.com>", "Alex, your application was sent to Zalando", "Your application was sent to Zalando\nSoftware Tester\nZalando\nBerlin"],
   // ---- applied (DE)
-  ["APPLIED", "Karriere Muster GmbH <karriere@muster.de>", "Ihre Bewerbung bei der Muster GmbH", "Sehr geehrte Frau Karunathilake, vielen Dank für Ihre Bewerbung als Projektmanagerin (m/w/d). Wir werden Ihre Unterlagen sorgfältig prüfen und melden uns zeitnah."],
-  ["APPLIED", "noreply@personio.de", "Eingangsbestätigung Ihrer Bewerbung", "Hallo Shehani, wir bestätigen den Eingang deiner Bewerbung. Dein Team von Beispiel AG"],
-  ["APPLIED", "HR <hr@firma.de>", "Bewerbung erfolgreich übermittelt", "Liebe Shehani, deine Bewerbung wurde erfolgreich übermittelt. Wir sehen uns deine Unterlagen in Ruhe an."],
-  ["APPLIED", "Recruiting <recruiting@techwerk.de>", "Deine Bewerbung", "Hallo Shehani, schön, dass du dich bei uns als Werkstudent Data Science beworben hast. Deine Bewerbung liegt uns nun vor."],
+  ["APPLIED", "Karriere Muster GmbH <karriere@muster.de>", "Ihre Bewerbung bei der Muster GmbH", "Sehr geehrte Frau Meyer, vielen Dank für Ihre Bewerbung als Projektmanagerin (m/w/d). Wir werden Ihre Unterlagen sorgfältig prüfen und melden uns zeitnah."],
+  ["APPLIED", "noreply@personio.de", "Eingangsbestätigung Ihrer Bewerbung", "Hallo Alex, wir bestätigen den Eingang deiner Bewerbung. Dein Team von Beispiel AG"],
+  ["APPLIED", "HR <hr@firma.de>", "Bewerbung erfolgreich übermittelt", "Liebe Alex, deine Bewerbung wurde erfolgreich übermittelt. Wir sehen uns deine Unterlagen in Ruhe an."],
+  ["APPLIED", "Recruiting <recruiting@techwerk.de>", "Deine Bewerbung", "Hallo Alex, schön, dass du dich bei uns als Werkstudent Data Science beworben hast. Deine Bewerbung liegt uns nun vor."],
   // ---- rejected (EN)
   ["REJECTED", "Acme Careers <careers@acme.com>", "Your application to Acme", "Thank you for your interest. Unfortunately, we have decided to move forward with other candidates whose experience more closely matches our needs."],
   ["REJECTED", "jobs@nova.io", "Update on your application", "After careful consideration, we will not be moving forward with your application at this time."],
@@ -23,10 +23,10 @@ const samples: Sample[] = [
   ["REJECTED", "Karriere Muster GmbH <karriere@muster.de>", "Ihre Bewerbung", "Leider müssen wir Ihnen mitteilen, dass wir uns für einen anderen Kandidaten entschieden haben."],
   ["REJECTED", "HR <hr@firma.de>", "Rückmeldung zu deiner Bewerbung", "Wir bedauern, dir mitteilen zu müssen, dass die Stelle bereits anderweitig besetzt wurde."],
   ["REJECTED", "Recruiting <recruiting@techwerk.de>", "Deine Bewerbung als Data Analyst", "Nach sorgfältiger Prüfung haben wir uns entschieden, anderen Bewerber*innen den Vorzug zu geben."],
-  ["REJECTED", "jobs@beispiel.de", "Absage", "Hallo Shehani, vielen Dank für deine Bewerbung. Leider können wir dir keine positive Rückmeldung geben."],
+  ["REJECTED", "jobs@beispiel.de", "Absage", "Hallo Alex, vielen Dank für deine Bewerbung. Leider können wir dir keine positive Rückmeldung geben."],
   ["REJECTED", "Talent Team <talent@flux.de>", "Your application", "Thanks again for your time. We have decided not to progress your application further."],
-  ["APPLIED", "Bewerbermanagement <bewerbung@stadtwerke.de>", "Ihre Bewerbung um die Stelle Sachbearbeiter (m/w/d)", "Sehr geehrte Frau Karunathilake, hiermit bestätigen wir den Eingang Ihrer Bewerbungsunterlagen. Ihre Bewerbung wird derzeit geprüft."],
-  ["INTERVIEW", "Lea from Flux <lea@flux.de>", "Interview scheduled: Flux x Shehani", "Your interview with Flux is confirmed for Monday 10:00. Join via Google Meet: meet.google.com/abc-defg-hij"],
+  ["APPLIED", "Bewerbermanagement <bewerbung@stadtwerke.de>", "Ihre Bewerbung um die Stelle Sachbearbeiter (m/w/d)", "Sehr geehrte Frau Meyer, hiermit bestätigen wir den Eingang Ihrer Bewerbungsunterlagen. Ihre Bewerbung wird derzeit geprüft."],
+  ["INTERVIEW", "Lea from Flux <lea@flux.de>", "Interview scheduled: Flux x Alex", "Your interview with Flux is confirmed for Monday 10:00. Join via Google Meet: meet.google.com/abc-defg-hij"],
   ["null", "Flux <events@flux.de>", "Absage: Meetup am Donnerstag", "Leider müssen wir das Meetup am Donnerstag absagen."],
   // ---- interview (EN)
   ["INTERVIEW", "Acme Careers <careers@acme.com>", "Interview invitation – Data Analyst", "We'd like to invite you to an interview. Please book a slot that works for you using the link below."],
@@ -48,7 +48,7 @@ const samples: Sample[] = [
 
 let ok = 0;
 for (const [expected, from, subject, body] of samples) {
-  const parsed = parseJobMail({ from, subject, body }, ["Shehani", "Karunathilake"]);
+  const parsed = parseJobMail({ from, subject, body }, ["Alex", "Meyer"]);
   const got = parsed?.kind ?? "null";
   const pass = got === expected;
   if (pass) ok += 1;

@@ -1,5 +1,5 @@
-export const HOME_ADDRESS =
-  process.env.HOME_ADDRESS ?? "Dolgenseestraße 13, 10319 Berlin, Germany";
+export const HOME_ADDRESS: string | null =
+  process.env.HOME_ADDRESS?.trim() || null;
 
 export const FOLLOW_UP_DAYS = 21;
 

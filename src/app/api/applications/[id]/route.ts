@@ -6,18 +6,30 @@ import { calculateCommute } from "@/lib/commute";
 import { APPLICATION_STATUSES } from "@/lib/constants";
 import { requireUser } from "@/lib/auth-helpers";
 
+const httpUrlSchema = z
+  .string()
+  .url("Job URL must be a valid URL")
+  .refine((value) => {
+    const protocol = new URL(value).protocol;
+    return protocol === "http:" || protocol === "https:";
+  }, "Job URL must start with http:// or https://");
+
+const isoDateSchema = z
+  .string()
+  .refine((value) => !Number.isNaN(new Date(value).getTime()), "Invalid date");
+
 const updateSchema = z.object({
-  company: z.string().min(1).optional(),
-  jobTitle: z.string().min(1).optional(),
+  company: z.string().trim().min(1).max(200).optional(),
+  jobTitle: z.string().trim().min(1).max(200).optional(),
   status: z.enum(APPLICATION_STATUSES).optional(),
-  salary: z.string().nullable().optional(),
-  notes: z.string().nullable().optional(),
-  location: z.string().nullable().optional(),
-  companyAddress: z.string().nullable().optional(),
-  appliedAt: z.string().optional(),
-  jobUrl: z.string().nullable().optional(),
-  description: z.string().nullable().optional(),
-  lastResponseAt: z.string().nullable().optional(),
+  salary: z.string().max(120).nullable().optional(),
+  notes: z.string().max(5000).nullable().optional(),
+  location: z.string().max(200).nullable().optional(),
+  companyAddress: z.string().max(300).nullable().optional(),
+  appliedAt: isoDateSchema.optional(),
+  jobUrl: httpUrlSchema.nullable().optional(),
+  description: z.string().max(10000).nullable().optional(),
+  lastResponseAt: isoDateSchema.nullable().optional(),
 });
 
 type Params = { params: Promise<{ id: string }> };
@@ -51,7 +63,12 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
   const parsed = updateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(

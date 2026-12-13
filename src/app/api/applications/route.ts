@@ -6,18 +6,30 @@ import { calculateCommute } from "@/lib/commute";
 import { APPLICATION_STATUSES } from "@/lib/constants";
 import { requireUser } from "@/lib/auth-helpers";
 
+const httpUrlSchema = z
+  .string()
+  .url("Job URL must be a valid URL")
+  .refine((value) => {
+    const protocol = new URL(value).protocol;
+    return protocol === "http:" || protocol === "https:";
+  }, "Job URL must start with http:// or https://");
+
+const isoDateSchema = z
+  .string()
+  .refine((value) => !Number.isNaN(new Date(value).getTime()), "Invalid date");
+
 const createSchema = z.object({
-  company: z.string().min(1),
-  jobTitle: z.string().min(1),
+  company: z.string().trim().min(1).max(200),
+  jobTitle: z.string().trim().min(1).max(200),
   status: z.enum(APPLICATION_STATUSES).optional(),
-  salary: z.string().nullable().optional(),
-  notes: z.string().nullable().optional(),
-  location: z.string().nullable().optional(),
-  companyAddress: z.string().nullable().optional(),
-  appliedAt: z.string().optional(),
-  jobUrl: z.string().nullable().optional(),
-  description: z.string().nullable().optional(),
-  source: z.string().optional(),
+  salary: z.string().max(120).nullable().optional(),
+  notes: z.string().max(5000).nullable().optional(),
+  location: z.string().max(200).nullable().optional(),
+  companyAddress: z.string().max(300).nullable().optional(),
+  appliedAt: isoDateSchema.optional(),
+  jobUrl: httpUrlSchema.nullable().optional(),
+  description: z.string().max(10000).nullable().optional(),
+  source: z.enum(["manual", "url", "gmail"]).optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -30,10 +42,19 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(await getDashboardStats(userId));
   }
 
+  const from = searchParams.get("from") ?? undefined;
+  const to = searchParams.get("to") ?? undefined;
+  if (from && Number.isNaN(new Date(from).getTime())) {
+    return NextResponse.json({ error: "Invalid from date" }, { status: 400 });
+  }
+  if (to && Number.isNaN(new Date(to).getTime())) {
+    return NextResponse.json({ error: "Invalid to date" }, { status: 400 });
+  }
+
   const apps = await listApplications(userId, {
     status: searchParams.get("status") ?? undefined,
-    from: searchParams.get("from") ?? undefined,
-    to: searchParams.get("to") ?? undefined,
+    from,
+    to,
     q: searchParams.get("q") ?? undefined,
     followUp: searchParams.get("followUp") ?? undefined,
   });
@@ -46,7 +67,12 @@ export async function POST(req: NextRequest) {
   if ("error" in authResult) return authResult.error;
   const { userId } = authResult;
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(

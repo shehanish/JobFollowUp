@@ -5,6 +5,7 @@ import { useState } from "react";
 
 type Props = {
   onSynced: () => void;
+  gmailConnected?: boolean | null;
 };
 
 const GMAIL_SIGN_IN = {
@@ -13,9 +14,10 @@ const GMAIL_SIGN_IN = {
   scope: "openid email profile https://www.googleapis.com/auth/gmail.readonly",
 };
 
-export function GmailPanel({ onSynced }: Props) {
+export function GmailPanel({ onSynced, gmailConnected }: Props) {
   const { data: session, status } = useSession();
-  const connected = status === "authenticated";
+  const connected =
+    status === "authenticated" && (gmailConnected === undefined || gmailConnected === null ? true : gmailConnected);
 
   return (
     <div className="card card-pad">

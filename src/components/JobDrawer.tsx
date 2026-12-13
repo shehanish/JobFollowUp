@@ -117,8 +117,13 @@ export function JobDrawer({ app, onClose, onEdit, onDelete, onChanged }: Props) 
             <button className="btn btn-secondary btn-sm" onClick={() => onEdit(app)}>
               Edit details
             </button>
-            {app.jobUrl && (
-              <a className="btn btn-ghost btn-sm" href={app.jobUrl} target="_blank" rel="noreferrer">
+            {app.jobUrl && /^https?:\/\//i.test(app.jobUrl) && (
+              <a
+                className="btn btn-ghost btn-sm"
+                href={app.jobUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 View posting ↗
               </a>
             )}

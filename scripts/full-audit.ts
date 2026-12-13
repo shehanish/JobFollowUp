@@ -1,4 +1,5 @@
 import "dotenv/config";
+import type { gmail_v1 } from "googleapis";
 import { prisma } from "../src/lib/prisma";
 import { getGmailClientForUser, SEARCH_QUERY } from "../src/lib/gmail";
 import { explainJobMail, htmlToText } from "../src/lib/gmail-parser";
@@ -6,7 +7,7 @@ import { explainJobMail, htmlToText } from "../src/lib/gmail-parser";
 function decode(data: string) {
   return Buffer.from(data.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
 }
-function body(part: any, out: { plain: string[]; html: string[] }) {
+function body(part: gmail_v1.Schema$MessagePart | undefined, out: { plain: string[]; html: string[] }) {
   if (!part) return;
   if (part.body?.data && !part.filename) {
     if (part.mimeType === "text/plain") out.plain.push(decode(part.body.data));
@@ -15,7 +16,7 @@ function body(part: any, out: { plain: string[]; html: string[] }) {
   for (const c of part.parts ?? []) body(c, out);
 }
 
-async function listIds(gmail: any, q: string) {
+async function listIds(gmail: gmail_v1.Gmail, q: string) {
   const ids: string[] = [];
   let pageToken: string | undefined;
   do {
@@ -39,12 +40,13 @@ async function main() {
   const changed: string[] = [];
   const found: string[] = [];
   const missedBySearch: string[] = [];
-  const getMsg = async (id: string): Promise<any> => {
+  const getMsg = async (id: string) => {
     for (let attempt = 0; ; attempt++) {
       try {
         return await gmail.users.messages.get({ userId: "me", id, format: "full" });
-      } catch (e: any) {
-        if (attempt > 6 || !/quota|rate/i.test(e?.message ?? "")) throw e;
+      } catch (e: unknown) {
+        const message = e instanceof Error ? e.message : String(e);
+        if (attempt > 6 || !/quota|rate/i.test(message)) throw e;
         await new Promise((r) => setTimeout(r, 15000));
       }
     }
@@ -53,7 +55,7 @@ async function main() {
     const batch = [await getMsg(all[i])];
     for (const res of batch) {
       const h = res.data.payload?.headers ?? [];
-      const get = (n: string) => h.find((x: any) => x.name?.toLowerCase() === n)?.value ?? "";
+      const get = (n: string) => h.find((x) => x.name?.toLowerCase() === n)?.value ?? "";
       const out = { plain: [] as string[], html: [] as string[] };
       body(res.data.payload, out);
       const plain = out.plain.join("\n").trim();

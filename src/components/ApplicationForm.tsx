@@ -126,7 +126,7 @@ function ApplicationFormBody({ title, initial, onClose, onSubmit }: Props) {
             <div className="field">
               <label>Location / city</label>
               <input
-                placeholder="Berlin, Germany"
+                placeholder="City, country"
                 value={values.location}
                 onChange={(e) => set("location", e.target.value)}
               />
@@ -134,7 +134,7 @@ function ApplicationFormBody({ title, initial, onClose, onSubmit }: Props) {
             <div className="field">
               <label>Company address (for commute)</label>
               <input
-                placeholder="Street, city — commute from Dolgenseestraße 13"
+                placeholder="Street, city (optional)"
                 value={values.companyAddress}
                 onChange={(e) => set("companyAddress", e.target.value)}
               />

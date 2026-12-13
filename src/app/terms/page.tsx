@@ -49,8 +49,8 @@ export default function TermsPage() {
 
       <h2>Contact</h2>
       <p>
-        Questions about these terms can be sent to the contact email on the Followup Google OAuth
-        consent screen.
+        Questions about these terms can be sent to{" "}
+        <a href="mailto:shehani1207@gmail.com">shehani1207@gmail.com</a>.
       </p>
 
       <p>

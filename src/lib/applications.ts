@@ -41,10 +41,10 @@ export async function listApplications(
 
   if (params.q) {
     where.OR = [
-      { company: { contains: params.q } },
-      { jobTitle: { contains: params.q } },
-      { location: { contains: params.q } },
-      { notes: { contains: params.q } },
+      { company: { contains: params.q, mode: "insensitive" } },
+      { jobTitle: { contains: params.q, mode: "insensitive" } },
+      { location: { contains: params.q, mode: "insensitive" } },
+      { notes: { contains: params.q, mode: "insensitive" } },
     ];
   }
 
@@ -59,14 +59,18 @@ export async function listApplications(
 
   let enriched = apps.map(enrichApplication);
 
+  const staleIds: string[] = [];
   for (const app of enriched) {
     if (app.displayStatus === "NEED_FOLLOW_UP" && app.status === "APPLIED") {
-      await prisma.jobApplication.update({
-        where: { id: app.id },
-        data: { status: "NEED_FOLLOW_UP" },
-      });
+      staleIds.push(app.id);
       app.status = "NEED_FOLLOW_UP";
     }
+  }
+  if (staleIds.length) {
+    await prisma.jobApplication.updateMany({
+      where: { id: { in: staleIds }, userId },
+      data: { status: "NEED_FOLLOW_UP" },
+    });
   }
 
   if (params.status === "FOLLOW_UP" || params.followUp === "needed") {

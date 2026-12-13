@@ -30,13 +30,13 @@ Set both `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct; used for m
 
 ## 3. Google OAuth verification (`gmail.readonly`)
 
-Sensitive scope — required before anyone outside your test users can connect Gmail:
+**Restricted scope** — required before anyone outside your test users (up to 100 testers) can connect Gmail:
 
 1. OAuth consent screen → External → add app name, support email, logo.
 2. Scopes: `openid`, `email`, `profile`, `https://www.googleapis.com/auth/gmail.readonly`
-3. Links: Privacy `https://your-domain.com/privacy`, Terms `https://your-domain.com/terms`
+3. Links: Privacy `https://your-domain.com/privacy` (must include a direct contact email and Google API Limited Use disclosure), Terms `https://your-domain.com/terms`
 4. Record a short demo video: sign-in → consent → date-range sync → applications appear
-5. Submit for verification. Until approved, add testers under Audience.
+5. Submit for Restricted Scope verification and complete the required **CASA Tier 2** security assessment. Until approved, add testers under Audience.
 
 ## 4. Security checklist
 
