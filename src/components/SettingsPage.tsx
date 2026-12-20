@@ -88,7 +88,7 @@ export function SettingsPage() {
       <section className="card card-pad">
         <h2 className="card-title">Home address</h2>
         <p className="card-sub" style={{ marginBottom: 12 }}>
-          Used to estimate commute time for each application.
+          For commute estimates.
         </p>
         <div className="field">
           <label htmlFor="settings-home">Address</label>
@@ -111,9 +111,7 @@ export function SettingsPage() {
       <section className="card card-pad">
         <h2 className="card-title">Gmail</h2>
         <p className="card-sub" style={{ marginBottom: 12 }}>
-          {me?.gmailConnected
-            ? "Connected with read-only access. Sync only runs for dates you choose."
-            : "Not connected. Connect to import application emails."}
+          {me?.gmailConnected ? "Connected (read-only)." : "Not connected."}
         </p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button
@@ -129,9 +127,9 @@ export function SettingsPage() {
       </section>
 
       <section className="card card-pad">
-        <h2 className="card-title">Danger zone</h2>
+        <h2 className="card-title">Delete account</h2>
         <p className="card-sub" style={{ marginBottom: 12 }}>
-          Permanently delete your account, applications and synced email events.
+          Removes your account and all saved data.
         </p>
         <button className="btn btn-danger btn-sm" onClick={deleteAccount}>
           Delete account

@@ -37,17 +37,14 @@ export function GmailPanel({ onSynced, gmailConnected }: Props) {
       {connected ? (
         <SyncForm onSynced={onSynced} />
       ) : (
-        <>
-          <p className="card-sub" style={{ margin: "10px 0 12px" }}>
-            Import application confirmations, rejections and interview invites for a date range you choose.
-          </p>
+        <div style={{ marginTop: 12 }}>
           <button
             className="btn btn-secondary btn-block"
             onClick={() => signIn("google", { callbackUrl: "/app" }, GMAIL_SIGN_IN)}
           >
             Connect Gmail
           </button>
-        </>
+        </div>
       )}
     </div>
   );
@@ -86,9 +83,9 @@ function SyncForm({ onSynced }: Props) {
         data.interviews && `${data.interviews} interviews`,
         data.offers && `${data.offers} offers`,
       ].filter(Boolean);
-      let text = "No job emails found in this period.";
+      let text = "No job emails found.";
       if (data.jobEmails) text = `Found ${found.join(", ")}. ${data.created} new, ${data.updated} updated.`;
-      else if (data.alreadySynced) text = `Up to date. All ${data.alreadySynced} job emails in this period are already imported.`;
+      else if (data.alreadySynced) text = `Up to date (${data.alreadySynced} synced).`;
       setMessage({ text, error: false });
       onSynced();
     } catch (err) {

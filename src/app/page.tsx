@@ -4,6 +4,7 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { SignInButton } from "@/components/SignInButton";
+import { AccessRequestForm } from "@/components/AccessRequestForm";
 
 function LandingShell() {
   return (
@@ -32,35 +33,12 @@ function LandingShell() {
       </header>
 
       <main className="landing-hero">
-        <p className="landing-eyebrow">Job search, calmly organized</p>
-        <h1>
-          Track every application.
-          <br />
-          Never miss a follow-up.
-        </h1>
-        <p className="landing-sub">
-          Followup imports confirmations, rejections and interview invites from Gmail for the dates you
-          choose — then keeps status, notes and commute in one quiet place.
-        </p>
+        <h1>Track your job applications.</h1>
         <div className="landing-cta">
           <SignInButton label="Continue with Google" className="btn btn-primary" />
-          <span className="landing-note">Free while we launch. Gmail access is read-only.</span>
         </div>
 
-        <ul className="landing-features">
-          <li>
-            <strong>Gmail sync</strong>
-            <span>Only the date range you pick. Never your whole inbox.</span>
-          </li>
-          <li>
-            <strong>Follow-up radar</strong>
-            <span>After 3 weeks with no reply, you&apos;ll see who needs a nudge.</span>
-          </li>
-          <li>
-            <strong>Paste a job link</strong>
-            <span>We pull title, company and location when the posting allows.</span>
-          </li>
-        </ul>
+        <AccessRequestForm />
       </main>
 
       <footer className="landing-footer">

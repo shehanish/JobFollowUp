@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "Followup",
-  description: "Track job applications, Gmail responses and follow-ups in one place.",
+  description: "Track your job applications.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -249,11 +249,11 @@ export function Dashboard() {
         <header className="main-head">
           <div>
             <h1>{firstName ? `Hi ${firstName}` : "Your applications"}</h1>
-            <p>
-              {apps.length
-                ? `${apps.length} applications tracked · ${counts.followup} need a follow-up`
-                : "Keep every application in one calm place."}
-            </p>
+            {apps.length > 0 && (
+              <p>
+                {apps.length} tracked · {counts.followup} to follow up
+              </p>
+            )}
           </div>
           <div className="head-actions">
             <div className="search">
@@ -335,16 +335,15 @@ export function Dashboard() {
             <JobList apps={visible} selectedId={selectedId} onSelect={(a) => setSelectedId(a.id)} />
           ) : (
             <div className="empty">
-              <h2>{apps.length ? "Nothing here yet" : "Start tracking your job search"}</h2>
-              <p style={{ margin: "0 0 18px" }}>
-                {apps.length
-                  ? "No applications match these filters."
-                  : "Add a job, paste a job link, or sync Gmail to import your applications."}
-              </p>
-              {!apps.length && (
-                <button className="btn btn-primary" onClick={openNewForm}>
-                  + Add your first job
-                </button>
+              <h2>{apps.length ? "No matches" : "No applications yet"}</h2>
+              {apps.length ? (
+                <p style={{ margin: "0 0 18px" }}>Try a different filter.</p>
+              ) : (
+                <div style={{ marginTop: 14 }}>
+                  <button className="btn btn-primary" onClick={openNewForm}>
+                    + Add job
+                  </button>
+                </div>
               )}
             </div>
           )}

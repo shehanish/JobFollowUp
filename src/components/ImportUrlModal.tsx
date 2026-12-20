@@ -61,14 +61,8 @@ export function ImportUrlModal({ open, onClose, onImported }: Props) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal fade-up" onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: "1.45rem" }}>Add from job link</h2>
-            <p style={{ margin: "0.35rem 0 0", color: "var(--text-2)", fontSize: "0.92rem" }}>
-              Paste a LinkedIn, company career page, or other job URL. Details are extracted
-              automatically.
-            </p>
-          </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
+          <h2 style={{ margin: 0, fontSize: "1.45rem" }}>Add from job link</h2>
           <button className="btn btn-ghost btn-sm" type="button" onClick={onClose} aria-label="Close">
             ✕
           </button>

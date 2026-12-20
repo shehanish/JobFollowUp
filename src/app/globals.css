@@ -1131,15 +1131,6 @@ a {
   text-align: center;
 }
 
-.landing-eyebrow {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--blue);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin: 0 0 16px;
-}
-
 .landing-hero h1 {
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.1rem);
@@ -1149,52 +1140,93 @@ a {
   color: var(--text);
 }
 
-.landing-sub {
-  margin: 18px auto 0;
-  max-width: 520px;
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--text-2);
-}
-
 .landing-cta {
-  margin-top: 28px;
+  margin-top: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
 }
 
-.landing-note {
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.landing-features {
-  list-style: none;
-  margin: 56px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-  text-align: left;
-}
-
-.landing-features li {
+.access-card {
+  margin: 44px auto 0;
+  max-width: 480px;
   background: var(--card);
   border-radius: 16px;
   box-shadow: var(--shadow);
-  padding: 16px 18px;
-  display: grid;
-  gap: 4px;
+  padding: 22px 24px;
+  text-align: left;
 }
 
-.landing-features strong {
-  font-size: 14px;
+.access-card h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
 }
 
-.landing-features span {
-  font-size: 13px;
+.access-copy {
+  margin: 6px 0 14px;
+  font-size: 13.5px;
   color: var(--text-2);
+}
+
+.access-form {
+  display: flex;
+  gap: 8px;
+}
+
+.access-form input[type="email"] {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: var(--gray-soft);
+  padding: 0 12px;
+  outline: none;
+  transition: box-shadow 0.15s, background 0.15s;
+}
+
+.access-form input[type="email"]:focus {
+  background: white;
+  box-shadow: 0 0 0 1px var(--blue), 0 0 0 4px rgba(91, 84, 232, 0.12);
+}
+
+.access-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.access-msg {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+}
+
+.access-msg.ok {
+  color: var(--green);
+}
+
+.access-msg.error {
+  color: var(--red);
+}
+
+.access-manual {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+@media (max-width: 520px) {
+  .access-form {
+    flex-direction: column;
+  }
 }
 
 .landing-footer {

@@ -38,10 +38,9 @@ export function Onboarding({ initialAddress, onDone }: Props) {
   return (
     <div className="modal-backdrop">
       <div className="modal" role="dialog" aria-labelledby="onboard-title">
-        <h2 id="onboard-title">Welcome to Followup</h2>
-        <p className="card-sub" style={{ margin: "8px 0 20px" }}>
-          Set your home address so we can estimate commute times. You can connect Gmail next and sync
-          only the dates you choose.
+        <h2 id="onboard-title">Home address</h2>
+        <p className="card-sub" style={{ margin: "6px 0 18px" }}>
+          Used for commute estimates.
         </p>
         <div className="field">
           <label htmlFor="home-address">Home address</label>
@@ -56,7 +55,7 @@ export function Onboarding({ initialAddress, onDone }: Props) {
         {error && <p style={{ color: "var(--red)", fontSize: 13 }}>{error}</p>}
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 20 }}>
           <button className="btn btn-primary" disabled={saving} onClick={finish}>
-            {saving ? "Saving…" : "Continue to my applications"}
+            {saving ? "Saving…" : "Continue"}
           </button>
         </div>
       </div>
