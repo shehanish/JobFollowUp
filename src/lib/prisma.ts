@@ -4,7 +4,11 @@ import { PrismaClient } from "@/generated/prisma/client";
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createPrismaClient() {
-  const url = process.env.DATABASE_URL;
+  const url =
+    process.env.DATABASE_URL ??
+    (process.env.NEXT_PHASE === "phase-production-build"
+      ? "postgresql://placeholder:placeholder@localhost:5432/placeholder"
+      : undefined);
   if (!url) {
     throw new Error("DATABASE_URL is not set");
   }

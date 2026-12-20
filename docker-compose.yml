@@ -1,0 +1,56 @@
+services:
+  # 1. Local PostgreSQL database (official image, no Dockerfile needed)
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: followup
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d followup"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # 2. One-shot init container: applies Prisma migrations once db is healthy, then exits
+  migrate:
+    build:
+      context: .
+      target: builder
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/followup
+      DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@db:5432/followup
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  # 3. Followup Next.js app (minimal non-root runner stage)
+  app:
+    build:
+      context: .
+      target: runner
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      # Override DATABASE_URL from .env so Compose uses the local db container (not Neon)
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/followup
+      DATABASE_URL_UNPOOLED: postgresql://postgres:postgres@db:5432/followup
+      AUTH_URL: http://localhost:3000
+      NEXTAUTH_URL: http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  pgdata:

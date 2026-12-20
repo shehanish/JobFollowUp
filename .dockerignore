@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+.neon
+prisma/*.db
+prisma/*.db-*
+coverage
+docs
+README.md
+scripts
+*.tsbuildinfo
