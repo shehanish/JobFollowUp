@@ -82,8 +82,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ...result, from, to });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Gmail sync failed";
-    const status =
-      /scope|insufficient|permission/i.test(message) ? 403 : 500;
+    let status = 500;
+    if (/expired|reconnect|invalid_grant/i.test(message)) status = 401;
+    else if (/scope|insufficient|permission/i.test(message)) status = 403;
     return NextResponse.json({ error: message }, { status });
   }
 }

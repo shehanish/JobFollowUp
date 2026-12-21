@@ -157,6 +157,28 @@ type FetchedMail = {
   receivedAt: Date;
 };
 
+function formatGmailAuthError(error: unknown): Error | null {
+  const e = error as {
+    code?: number;
+    status?: number;
+    message?: string;
+    response?: { data?: { error?: string; error_description?: string } };
+  };
+  const parts = [
+    e?.message ?? "",
+    e?.response?.data?.error ?? "",
+    e?.response?.data?.error_description ?? "",
+  ].join(" ");
+
+  if (/invalid_grant|invalid_token|token has been expired or revoked|invalid credentials/i.test(parts) || e?.code === 401 || e?.status === 401) {
+    return new Error("Gmail connection expired. Click Reconnect below, then sync again.");
+  }
+  if (/insufficient|scope/i.test(parts)) {
+    return new Error("Gmail permission is missing. Click Reconnect below and allow Gmail access.");
+  }
+  return null;
+}
+
 function isRateLimited(error: unknown) {
   const e = error as { code?: number; status?: number; message?: string };
   const code = e?.code ?? e?.status;
@@ -279,13 +301,7 @@ export async function syncGmailApplications(
   try {
     ids = await listMessageIds(gmail, options.after, options.before);
   } catch (error) {
-    const text = error instanceof Error ? error.message : String(error);
-    if (/insufficient|scope/i.test(text)) {
-      throw new Error(
-        "Gmail permission is missing. Click “Reconnect with Gmail access”, allow Gmail, then sync again."
-      );
-    }
-    throw error;
+    throw formatGmailAuthError(error) ?? error;
   }
 
   const known = await prisma.gmailEvent.findMany({
@@ -295,7 +311,14 @@ export async function syncGmailApplications(
   const knownIds = new Set(known.map((k) => k.messageId));
   const toFetch = ids.filter((id) => !knownIds.has(id));
 
-  const mails = (await fetchAll(gmail, toFetch))
+  let fetched: FetchedMail[];
+  try {
+    fetched = await fetchAll(gmail, toFetch);
+  } catch (error) {
+    throw formatGmailAuthError(error) ?? error;
+  }
+
+  const mails = fetched
     .filter((m) => m.receivedAt >= options.after && m.receivedAt <= options.before)
     .sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime());
 

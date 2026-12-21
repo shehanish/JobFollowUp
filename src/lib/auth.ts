@@ -43,6 +43,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return `${baseUrl}/app`;
     },
   },
+  events: {
+    async signIn({ account }) {
+      if (account?.provider !== "google" || !account.providerAccountId) return;
+      await prisma.account.updateMany({
+        where: {
+          provider: account.provider,
+          providerAccountId: account.providerAccountId,
+        },
+        data: {
+          access_token: account.access_token ?? undefined,
+          refresh_token: account.refresh_token ?? undefined,
+          expires_at: account.expires_at ?? undefined,
+          scope: account.scope ?? undefined,
+          token_type: account.token_type ?? undefined,
+          id_token: account.id_token ?? undefined,
+        },
+      });
+    },
+  },
   pages: {
     signIn: "/",
     error: "/",
